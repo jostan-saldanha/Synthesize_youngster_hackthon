@@ -1,0 +1,136 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (win64) Build 6511674 Tue Jun 16 11:02:23 MDT 2026
+| Date         : Tue Dec 29 02:38:40 2026
+| Host         : DESKTOP-ABGO989 running 64-bit major release  (build 9200)
+| Command      : report_control_sets -verbose -file psi02_daq_control_sets_placed.rpt
+| Design       : psi02_daq
+| Device       : xc7a15t
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Control Set Information
+
+Table of Contents
+-----------------
+1. Summary
+2. Histogram
+3. Flip-Flop Distribution
+4. Detailed Control Set Information
+
+1. Summary
+----------
+
++----------------------------------------------------------+-------+
+|                          Status                          | Count |
++----------------------------------------------------------+-------+
+| Total control sets                                       |    58 |
+|    Minimum number of control sets                        |    58 |
+|    Addition due to synthesis replication                 |     0 |
+|    Addition due to physical synthesis replication        |     0 |
+| Unused register locations in slices containing registers |   149 |
++----------------------------------------------------------+-------+
+* Control sets can be merged at opt_design using control_set_merge or merge_equivalent_drivers
+** Run report_qor_suggestions for automated merging and remapping suggestions
+
+
+2. Histogram
+------------
+
++--------------------+-------+
+|       Fanout       | Count |
++--------------------+-------+
+| Total control sets |    58 |
+| >= 0 to < 4        |     4 |
+| >= 4 to < 6        |    18 |
+| >= 6 to < 8        |     7 |
+| >= 8 to < 10       |     4 |
+| >= 10 to < 12      |     2 |
+| >= 12 to < 14      |     1 |
+| >= 14 to < 16      |     2 |
+| >= 16              |    20 |
++--------------------+-------+
+* Control sets can be remapped at either synth_design or opt_design
+
+
+3. Flip-Flop Distribution
+-------------------------
+
++--------------+-----------------------+------------------------+-----------------+--------------+
+| Clock Enable | Synchronous Set/Reset | Asynchronous Set/Reset | Total Registers | Total Slices |
++--------------+-----------------------+------------------------+-----------------+--------------+
+| No           | No                    | No                     |              52 |           31 |
+| No           | No                    | Yes                    |               0 |            0 |
+| No           | Yes                   | No                     |              42 |           14 |
+| Yes          | No                    | No                     |             478 |          186 |
+| Yes          | No                    | Yes                    |               0 |            0 |
+| Yes          | Yes                   | No                     |             143 |           37 |
++--------------+-----------------------+------------------------+-----------------+--------------+
+
+
+4. Detailed Control Set Information
+-----------------------------------
+
++----------------------+-------------------------------------------------+-------------------------------------+------------------+----------------+--------------+
+|     Clock Signal     |                  Enable Signal                  |           Set/Reset Signal          | Slice Load Count | Bel Load Count | Bels / Slice |
++----------------------+-------------------------------------------------+-------------------------------------+------------------+----------------+--------------+
+|  clk_24mhz_IBUF_BUFG | lcd_display/lcd_en_i_1_n_0                      |                                     |                1 |              1 |         1.00 |
+|  clk_24mhz_IBUF_BUFG | serial_out/tx_i_1_n_0                           | serial_out/baud_count[7]_i_1_n_0    |                1 |              1 |         1.00 |
+|  clk_24mhz_IBUF_BUFG | seconds_bcd[15]_i_2_n_0                         |                                     |                1 |              1 |         1.00 |
+|  clk_24mhz_IBUF_BUFG | seconds_bcd[15]_i_2_n_0                         | seconds_bcd[15]_i_1_n_0             |                1 |              3 |         3.00 |
+|  clk_24mhz_IBUF_BUFG | bus/recover_count[3]_i_2_n_0                    | bus/recover_count[3]_i_1_n_0        |                1 |              4 |         4.00 |
+|  clk_24mhz_IBUF_BUFG |                                                 | bus/div[3]_i_1_n_0                  |                2 |              4 |         2.00 |
+|  clk_24mhz_IBUF_BUFG | micros_bcd[23]_i_1_n_0                          |                                     |                1 |              4 |         4.00 |
+|  clk_24mhz_IBUF_BUFG | bus/E[0]                                        |                                     |                1 |              4 |         4.00 |
+|  clk_24mhz_IBUF_BUFG | serial_out/FSM_onehot_state[3]_i_1_n_0          |                                     |                1 |              4 |         4.00 |
+|  clk_24mhz_IBUF_BUFG | micros_bcd[15]_i_1_n_0                          |                                     |                1 |              4 |         4.00 |
+|  clk_24mhz_IBUF_BUFG | seconds_bcd[19]_i_1_n_0                         | seconds_bcd[23]_i_1_n_0             |                1 |              4 |         4.00 |
+|  clk_24mhz_IBUF_BUFG | micros_bcd[11]_i_1_n_0                          |                                     |                1 |              4 |         4.00 |
+|  clk_24mhz_IBUF_BUFG | bus/FSM_sequential_state[3]_i_1_n_0             |                                     |                3 |              4 |         1.33 |
+|  clk_24mhz_IBUF_BUFG | seconds_bcd[7]_i_2_n_0                          | seconds_bcd[7]_i_1_n_0              |                1 |              4 |         4.00 |
+|  clk_24mhz_IBUF_BUFG | seconds_bcd[11]_i_2_n_0                         | seconds_bcd[11]_i_1_n_0             |                1 |              4 |         4.00 |
+|  clk_24mhz_IBUF_BUFG | seconds_bcd[3]_i_2_n_0                          | seconds_bcd[3]_i_1_n_0              |                1 |              4 |         4.00 |
+|  clk_24mhz_IBUF_BUFG | seconds_bcd[23]_i_1_n_0                         |                                     |                1 |              4 |         4.00 |
+|  clk_24mhz_IBUF_BUFG | micros_bcd[7]_i_1_n_0                           |                                     |                2 |              4 |         2.00 |
+|  clk_24mhz_IBUF_BUFG | p_6_in                                          |                                     |                1 |              4 |         4.00 |
+|  clk_24mhz_IBUF_BUFG | micros_bcd[19]_i_1_n_0                          |                                     |                1 |              4 |         4.00 |
+|  clk_24mhz_IBUF_BUFG |                                                 | p_6_in                              |                1 |              5 |         5.00 |
+|  clk_24mhz_IBUF_BUFG | lcd_display/char_index[4]_i_1_n_0               |                                     |                2 |              5 |         2.50 |
+|  clk_24mhz_IBUF_BUFG | bus/tx_byte[7]_i_1_n_0                          |                                     |                3 |              6 |         2.00 |
+|  clk_24mhz_IBUF_BUFG | serial_out/FSM_sequential_log_state_reg[2]_0[0] |                                     |                4 |              6 |         1.50 |
+|  clk_24mhz_IBUF_BUFG | serial_out/E[0]                                 |                                     |                7 |              7 |         1.00 |
+|  clk_24mhz_IBUF_BUFG | serial_out/shift[6]_i_1_n_0                     |                                     |                1 |              7 |         7.00 |
+|  clk_24mhz_IBUF_BUFG | lcd_display/shown_alarm[6]_i_1_n_0              |                                     |                2 |              7 |         3.50 |
+|  clk_24mhz_IBUF_BUFG | bus/rx_shift[6]_i_2_n_0                         | bus/rx_shift[6]_i_1_n_0             |                1 |              7 |         7.00 |
+|  clk_24mhz_IBUF_BUFG | threshold_channels[6]_i_1_n_0                   |                                     |                1 |              7 |         7.00 |
+|  clk_24mhz_IBUF_BUFG | serial_out/baud_count[7]_i_2_n_0                | serial_out/baud_count[7]_i_1_n_0    |                2 |              8 |         4.00 |
+|  clk_24mhz_IBUF_BUFG | bus/read_data[15]_i_1_n_0                       | bus/addr_hold[0]                    |                2 |              8 |         4.00 |
+|  clk_24mhz_IBUF_BUFG | bus/read_data[7]_i_1_n_0                        | bus/addr_hold[0]                    |                2 |              8 |         4.00 |
+|  clk_24mhz_IBUF_BUFG | lcd_display/lcd_rs_i_1_n_0                      |                                     |                6 |              9 |         1.50 |
+|  clk_24mhz_IBUF_BUFG | fifo_count[9]_i_1_n_0                           |                                     |                4 |             10 |         2.50 |
+|  clk_24mhz_IBUF_BUFG | bus/addr_hold[0]                                |                                     |                3 |             10 |         3.33 |
+|  clk_24mhz_IBUF_BUFG |                                                 | bus/addr_hold[0]                    |                5 |             12 |         2.40 |
+|  clk_24mhz_IBUF_BUFG | bus/done_reg_1                                  | bus/scheduler_reg[1]                |                4 |             15 |         3.75 |
+|  clk_24mhz_IBUF_BUFG | fifo_write_ok__0                                |                                     |                5 |             15 |         3.00 |
+|  clk_24mhz_IBUF_BUFG | lcd_display/timer[15]_i_2_n_0                   | lcd_display/timer[15]_i_1_n_0       |                5 |             16 |         3.20 |
+|  clk_24mhz_IBUF_BUFG | bus/scheduler_reg[1]_1                          | bus/done_reg_2                      |                4 |             16 |         4.00 |
+|  clk_24mhz_IBUF_BUFG | bus/scheduler_reg[2]                            | bus/scan_tick_reg                   |                3 |             16 |         5.33 |
+|  clk_24mhz_IBUF_BUFG |                                                 | scan_timer[20]_i_1_n_0              |                6 |             21 |         3.50 |
+|  clk_24mhz_IBUF_BUFG | bus/scheduler_reg[1]_0[0]                       |                                     |                6 |             24 |         4.00 |
+|  clk_24mhz_IBUF_BUFG | lcd_display/power_timer[25]_i_2_n_0             | lcd_display/power_timer[25]_i_1_n_0 |                7 |             25 |         3.57 |
+|  clk_24mhz_IBUF_BUFG | fifo_read_ok                                    |                                     |               15 |             40 |         2.67 |
+|  clk_24mhz_IBUF_BUFG | bus/scheduler_reg[0][0]                         |                                     |                9 |             48 |         5.33 |
+|  clk_24mhz_IBUF_BUFG | bus/scheduler_reg[2]_0[0]                       |                                     |               11 |             48 |         4.36 |
+|  clk_24mhz_IBUF_BUFG |                                                 |                                     |               31 |             52 |         1.68 |
+|  clk_24mhz_IBUF_BUFG | fifo_wdata[95]_i_1_n_0                          |                                     |               27 |             93 |         3.44 |
+|  clk_24mhz_IBUF_BUFG | log_record[95]_i_1_n_0                          |                                     |               65 |             94 |         1.45 |
+|  clk_24mhz_IBUF_BUFG | fifo_mem_reg_0_63_0_2_i_1_n_0                   |                                     |               32 |            128 |         4.00 |
+|  clk_24mhz_IBUF_BUFG | fifo_mem_reg_64_127_0_2_i_1_n_0                 |                                     |               32 |            128 |         4.00 |
+|  clk_24mhz_IBUF_BUFG | fifo_mem_reg_448_511_0_2_i_1_n_0                |                                     |               32 |            128 |         4.00 |
+|  clk_24mhz_IBUF_BUFG | fifo_mem_reg_384_447_0_2_i_1_n_0                |                                     |               32 |            128 |         4.00 |
+|  clk_24mhz_IBUF_BUFG | fifo_mem_reg_320_383_0_2_i_1_n_0                |                                     |               32 |            128 |         4.00 |
+|  clk_24mhz_IBUF_BUFG | fifo_mem_reg_256_319_0_2_i_1_n_0                |                                     |               32 |            128 |         4.00 |
+|  clk_24mhz_IBUF_BUFG | fifo_mem_reg_192_255_0_2_i_1_n_0                |                                     |               32 |            128 |         4.00 |
+|  clk_24mhz_IBUF_BUFG | fifo_mem_reg_128_191_0_2_i_1_n_0                |                                     |               32 |            128 |         4.00 |
++----------------------+-------------------------------------------------+-------------------------------------+------------------+----------------+--------------+
+
+
