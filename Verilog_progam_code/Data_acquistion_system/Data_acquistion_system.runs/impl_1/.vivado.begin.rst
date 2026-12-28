@@ -18,3 +18,13 @@
     <Process Command="vivado.bat" Owner="user" Host="DESKTOP-ABGO989" Pid="1868" HostCore="12" HostMemory="016473133056">
     </Process>
 </ProcessHandle>
+<?xml version="1.0"?>
+<ProcessHandle Version="1" Minor="0">
+    <Process Command="vivado.bat" Owner="user" Host="DESKTOP-ABGO989" Pid="14584" HostCore="12" HostMemory="016473133056">
+    </Process>
+</ProcessHandle>
+<?xml version="1.0"?>
+<ProcessHandle Version="1" Minor="0">
+    <Process Command="vivado.bat" Owner="user" Host="DESKTOP-ABGO989" Pid="28748" HostCore="12" HostMemory="016473133056">
+    </Process>
+</ProcessHandle>

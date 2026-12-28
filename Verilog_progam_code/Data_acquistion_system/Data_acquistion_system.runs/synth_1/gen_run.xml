@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<GenRun Id="synth_1" LaunchPart="xc7a15tftg256-1" LaunchTime="1798491986">
+<GenRun Id="synth_1" LaunchPart="xc7a15tftg256-1" LaunchTime="1798493442">
   <File Type="PA-TCL" Name="psi02_daq.tcl"/>
   <File Type="REPORTS-TCL" Name="psi02_daq_reports.tcl"/>
   <File Type="RDS-RDS" Name="psi02_daq.vds"/>

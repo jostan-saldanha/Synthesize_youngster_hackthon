@@ -244,16 +244,10 @@ module psi02_daq #(
         endcase
     end
 
-    // Voltage alarm and board status outputs (the manual documents 8 mapped LEDs).
-    wire threshold_alarm=|threshold_channels;
+    // Voltage alarm LEDs: L1..L7 (led[0]..led[6]) map 1-to-1 to channels 0..6 over threshold.
     always @(posedge clk_24mhz) begin
-        led<=8'h00;
-        led[0]<=RUN_ENABLE;
-        led[1]<=i2c_error_sticky;
-        led[2]<=fifo_overflow;
-        led[3]<=threshold_alarm;
-        led[6:4]<=3'b000;
-        led[7]<=scan_busy | scan_overrun;
+        led[6:0] <= threshold_channels;
+        led[7]   <= 1'b0;
     end
     lcd_ui lcd_display (
         .clk(clk_24mhz), .channel_alarm(threshold_channels),

@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 -----------------------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2026.1 (win64) Build 6511674 Tue Jun 16 11:02:23 MDT 2026
-| Date         : Tue Dec 29 02:39:07 2026
+| Date         : Tue Dec 29 03:03:33 2026
 | Host         : DESKTOP-ABGO989 running 64-bit major release  (build 9200)
 | Command      : report_methodology -file psi02_daq_methodology_drc_routed.rpt -pb psi02_daq_methodology_drc_routed.pb -rpx psi02_daq_methodology_drc_routed.rpx
 | Design       : psi02_daq

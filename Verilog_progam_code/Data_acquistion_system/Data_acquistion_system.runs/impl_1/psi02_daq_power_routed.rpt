@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 -------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version     : Vivado v.2026.1 (win64) Build 6511674 Tue Jun 16 11:02:23 MDT 2026
-| Date             : Tue Dec 29 02:39:08 2026
+| Date             : Tue Dec 29 03:03:35 2026
 | Host             : DESKTOP-ABGO989 running 64-bit major release  (build 9200)
 | Command          : report_power -file psi02_daq_power_routed.rpt -pb psi02_daq_power_summary_routed.pb -rpx psi02_daq_power_routed.rpx
 | Design           : psi02_daq
@@ -53,14 +53,14 @@ Table of Contents
 | On-Chip                  | Power (W) | Used     | Available | Utilization (%) |
 +--------------------------+-----------+----------+-----------+-----------------+
 | Clocks                   |     0.001 |        3 |       --- |             --- |
-| Slice Logic              |    <0.001 |     3184 |       --- |             --- |
-|   LUT as Logic           |    <0.001 |     1032 |     10400 |            9.92 |
+| Slice Logic              |    <0.001 |     3174 |       --- |             --- |
+|   LUT as Logic           |    <0.001 |     1025 |     10400 |            9.86 |
 |   LUT as Distributed RAM |    <0.001 |     1024 |      9600 |           10.67 |
-|   Register               |    <0.001 |      715 |     20800 |            3.44 |
+|   Register               |    <0.001 |      714 |     20800 |            3.43 |
 |   CARRY4                 |    <0.001 |       36 |      8150 |            0.44 |
 |   F7/F8 Muxes            |    <0.001 |      101 |     32600 |            0.31 |
 |   Others                 |     0.000 |       10 |       --- |             --- |
-| Signals                  |     0.001 |     2341 |       --- |             --- |
+| Signals                  |     0.001 |     2338 |       --- |             --- |
 | DSPs                     |     0.000 |        3 |        45 |            6.67 |
 | I/O                      |     0.001 |       24 |       170 |           14.12 |
 | Static Power             |     0.072 |          |           |                 |
@@ -74,7 +74,7 @@ Table of Contents
 +-----------+-------------+-----------+-------------+------------+-------------+-------------+------------+
 | Source    | Voltage (V) | Total (A) | Dynamic (A) | Static (A) | Powerup (A) | Budget (A)  | Margin (A) |
 +-----------+-------------+-----------+-------------+------------+-------------+-------------+------------+
-| Vccint    |       1.000 |     0.012 |       0.003 |      0.010 |       NA    | Unspecified | NA         |
+| Vccint    |       1.000 |     0.013 |       0.003 |      0.010 |       NA    | Unspecified | NA         |
 | Vccaux    |       1.800 |     0.013 |       0.000 |      0.013 |       NA    | Unspecified | NA         |
 | Vcco33    |       3.300 |     0.001 |       0.000 |      0.001 |       NA    | Unspecified | NA         |
 | Vcco25    |       2.500 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
