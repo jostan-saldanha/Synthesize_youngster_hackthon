@@ -14,7 +14,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="font-sans bg-[#F4F6F8] text-ink antialiased overflow-hidden">
+      <body
+        suppressHydrationWarning
+        className="font-sans bg-[#F4F6F8] text-ink antialiased overflow-hidden"
+      >
         {children}
       </body>
     </html>
