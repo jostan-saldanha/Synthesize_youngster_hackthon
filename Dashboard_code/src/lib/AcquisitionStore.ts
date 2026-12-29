@@ -5,7 +5,14 @@ import type {
   DiagnosticEvent,
   DiagnosticLevel,
 } from "@/types/daq";
-import { DATA_TIMEOUT_MS, DEFAULT_SETTINGS, STATUS_LABELS } from "./constants";
+import {
+  DATA_TIMEOUT_MS,
+  DEFAULT_SETTINGS,
+  DEFAULT_THRESHOLD_VOLTS,
+  MAX_THRESHOLD_VOLTS,
+  MIN_THRESHOLD_VOLTS,
+  STATUS_LABELS,
+} from "./constants";
 import { parseCSVLine } from "./CSVParser";
 import { ChannelStatistics } from "./ChannelStatistics";
 import { DataLogger } from "./DataLogger";
@@ -45,6 +52,8 @@ class AcquisitionStore {
 
   private bytesReceived = 0;
   private recordsReceived = 0;
+  private thresholdVolts = DEFAULT_THRESHOLD_VOLTS;
+  private thresholdSyncedVolts: number | null = null;
 
   // Throughput rolling delta trackers (updated every UI snapshot tick)
   private lastThroughputCalcMs = 0;
@@ -194,6 +203,32 @@ class AcquisitionStore {
     this.notify();
   }
 
+  async setThreshold(volts: number): Promise<boolean> {
+    const clamped = Math.min(
+      MAX_THRESHOLD_VOLTS,
+      Math.max(MIN_THRESHOLD_VOLTS, Number.isFinite(volts) ? volts : DEFAULT_THRESHOLD_VOLTS)
+    );
+    const mv = Math.round(clamped * 1000);
+    const normalizedVolts = mv / 1000;
+    this.thresholdVolts = normalizedVolts;
+    this.notify();
+
+    if (!this.serial.isConnected()) {
+      return false;
+    }
+
+    const ok = await this.serial.sendLine(`T${mv}`);
+    if (ok) {
+      this.thresholdSyncedVolts = normalizedVolts;
+      this.addEvent(
+        "info",
+        `Threshold updated to ${normalizedVolts.toFixed(3)} V (sent T${mv} to FPGA).`
+      );
+      this.notify();
+    }
+    return ok;
+  }
+
   clearWaveforms(): void {
     this.waveform.clear();
     this.addEvent("info", "Waveform history buffer cleared by user.");
@@ -251,7 +286,11 @@ class AcquisitionStore {
     this.acquisitionRunningLogged = false;
     this.timeoutLogged = false;
     this.lastError = null;
+    this.thresholdSyncedVolts = DEFAULT_THRESHOLD_VOLTS;
     this.addEvent("info", `UART connection established (${portInfo}, ${baudRate} baud, 8N1).`);
+    if (Math.round(this.thresholdVolts * 1000) !== Math.round(DEFAULT_THRESHOLD_VOLTS * 1000)) {
+      void this.setThreshold(this.thresholdVolts);
+    }
     this.notify();
   }
 
@@ -263,6 +302,7 @@ class AcquisitionStore {
     this.scansPerSec = 0;
     this.connectedAtMs = null;
     this.timeoutLogged = false;
+    this.thresholdSyncedVolts = null;
     this.addEvent("info", reason ?? "UART connection closed.");
     this.notify();
   }
@@ -294,7 +334,7 @@ class AcquisitionStore {
     this.lastReceivedAtMs = now;
     this.latestTimeS = m.time;
 
-    if (m.status === 0) {
+    if ((m.status & 0x03) === 0) {
       this.lastSuccessfulAtMs = now;
     }
 
@@ -316,14 +356,16 @@ class AcquisitionStore {
     this.logger.push(m, parsed.rawLine);
     const { prevStatus, statusChanged } = this.stats.recordMeasurement(m, now);
 
-    // Log status transitions (avoid flooding at 100 Hz if a channel stays in error)
-    if (statusChanged && prevStatus !== null) {
-      if (m.status !== 0 && prevStatus === 0) {
+    // Log fault status transitions (ignore threshold bit-2 to avoid log spam)
+    const faultStatus = m.status & 0x03;
+    const prevFaultStatus = prevStatus !== null ? prevStatus & 0x03 : null;
+    if (statusChanged && prevFaultStatus !== null && faultStatus !== prevFaultStatus) {
+      if (faultStatus !== 0 && prevFaultStatus === 0) {
         this.addEvent(
-          m.status === 2 ? "warn" : "error",
-          `${STATUS_LABELS[m.status]} detected on CH${m.channel} (scan ${m.scan}).`
+          faultStatus === 2 ? "warn" : "error",
+          `${STATUS_LABELS[faultStatus as 1 | 2 | 3]} detected on CH${m.channel} (scan ${m.scan}).`
         );
-      } else if (m.status === 0 && prevStatus !== 0) {
+      } else if (faultStatus === 0 && prevFaultStatus !== 0) {
         this.addEvent("info", `CH${m.channel} communication recovered.`);
       }
     }
@@ -360,6 +402,8 @@ class AcquisitionStore {
       events: [],
       totalStoredCsvRows: 0,
       dataTimedOut: false,
+      thresholdVolts: DEFAULT_THRESHOLD_VOLTS,
+      thresholdSyncedVolts: null,
     };
   }
 
@@ -393,6 +437,8 @@ class AcquisitionStore {
       events: this.events.slice(),
       totalStoredCsvRows: this.logger.getTotalExportRows(),
       dataTimedOut: this.acquisitionState === "timeout",
+      thresholdVolts: this.thresholdVolts,
+      thresholdSyncedVolts: this.thresholdSyncedVolts,
     };
   }
 }

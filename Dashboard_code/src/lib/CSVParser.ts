@@ -77,8 +77,8 @@ export function parseCSVLine(inputLine: string): ParseResult {
   if (!Number.isFinite(voltage) || voltage < -100 || voltage > 100) {
     return { ok: false, reason: `Voltage out of range: "${voltsStr}"`, rawLine: line };
   }
-  if (status !== 0 && status !== 1 && status !== 2 && status !== 3) {
-    return { ok: false, reason: `Invalid status code (0-3): ${status}`, rawLine: line };
+  if (status < 0 || status > 7) {
+    return { ok: false, reason: `Invalid status code (0-7): ${status}`, rawLine: line };
   }
 
   return {

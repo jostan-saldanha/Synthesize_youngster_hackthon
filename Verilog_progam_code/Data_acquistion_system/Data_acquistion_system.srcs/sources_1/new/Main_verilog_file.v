@@ -9,14 +9,15 @@ module psi02_daq #(
     input  wire       clk_24mhz,
     inout  wire       i2c_sda,
     inout  wire       i2c_scl,
+    input  wire       uart_rx,
     output wire       uart_tx,
     output reg  [7:0] led = 8'h00,
     output wire       lcd_rs,
     output wire       lcd_rw,
     output wire       lcd_en,
-    output wire [7:0] lcd_data,
-    output reg        scan_busy = 1'b0
+    output wire [7:0] lcd_data
 );
+    reg scan_busy = 1'b0;
     // Clocked hardware timebase: packed decimal seconds.microseconds.
     reg [4:0] us_div = 0;
     reg [23:0] seconds_bcd = 0;
@@ -56,8 +57,10 @@ module psi02_daq #(
     localparam RUN_ENABLE=1'b1, LOG_ENABLE=1'b1;
     reg dac_pending=1'b1;
 
-    // A scan starts every 10 ms.
-    localparam [23:0] THRESHOLD_UV = 24'd1500000;
+    // Configurable voltage threshold (0 to 3.000 V, default 1.500 V = 1,500,000 uV).
+    // Updated via UART RX command: "T<millivolts>\n" (e.g., "T1500\n", "T0\n", "T3000\n").
+    reg [23:0] threshold_uv = 24'd1500000;
+    reg [11:0] threshold_mv = 12'd1500;
     reg [6:0] threshold_channels=7'b0;
     reg [6:0] threshold_work=7'b0;
     reg [20:0] scan_timer=0;
@@ -153,8 +156,8 @@ module psi02_daq #(
     reg dac_nack_sticky=0;
     wire [23:0] uv_a=raw_a[15] ? 24'd0 : ({8'b0,raw_a[14:0]}*24'd125);
     wire [23:0] uv_b=raw_b[15] ? 24'd0 : ({8'b0,raw_b[14:0]}*24'd125);
-    wire [2:0] status_a={(!error_a && !raw_a[15] && uv_a>THRESHOLD_UV),raw_a[15],error_a};
-    wire [2:0] status_b={(channel_b!=7 && !error_b && !raw_b[15] && uv_b>THRESHOLD_UV),raw_b[15],error_b};
+    wire [2:0] status_a={(!error_a && !raw_a[15] && uv_a>threshold_uv),raw_a[15],error_a};
+    wire [2:0] status_b={(channel_b!=7 && !error_b && !raw_b[15] && uv_b>threshold_uv),raw_b[15],error_b};
     always @(posedge clk_24mhz) begin
         if (fifo_write_ok) begin fifo_mem[fifo_wr]<=fifo_wdata; fifo_wr<=fifo_wr+1'b1; end
         else if (fifo_push) fifo_overflow<=1'b1;
@@ -221,14 +224,14 @@ module psi02_daq #(
                 fifo_wdata<={active_scan_bcd,timestamp_a,channel_a,raw_a,1'b0,status_a};
                 fifo_push<=1'b1;
                 threshold_work[scan_round] <=
-                    (!error_a && !raw_a[15] && uv_a > THRESHOLD_UV);
+                    (!error_a && !raw_a[15] && uv_a > threshold_uv);
                 scheduler<=ST_QUEUE_B;
             end
             ST_QUEUE_B: begin
                 fifo_wdata<={active_scan_bcd,timestamp_b,channel_b,raw_b,1'b0,status_b};
                 fifo_push<=1'b1;
                 if (scan_round<3) threshold_work[scan_round+4] <=
-                    (!error_b && !raw_b[15] && uv_b > THRESHOLD_UV);
+                    (!error_b && !raw_b[15] && uv_b > threshold_uv);
                 if (scan_round==3) begin
                     threshold_channels<=threshold_work;
                     scan_busy<=1'b0; scheduler<=ST_IDLE;
@@ -249,8 +252,12 @@ module psi02_daq #(
         led[6:0] <= threshold_channels;
         led[7]   <= 1'b0;
     end
+    wire [19:0] threshold_mv_bcd = bin_to_bcd5({4'b0, threshold_mv});
     lcd_ui lcd_display (
         .clk(clk_24mhz), .channel_alarm(threshold_channels),
+        .thr_ones(threshold_mv_bcd[15:12]),
+        .thr_tenths(threshold_mv_bcd[11:8]),
+        .thr_hundredths(threshold_mv_bcd[7:4]),
         .lcd_rs(lcd_rs), .lcd_rw(lcd_rw), .lcd_en(lcd_en), .lcd_data(lcd_data)
     );
 
@@ -410,6 +417,40 @@ module psi02_daq #(
     uart_tx #(.CLKS_PER_BIT(26)) serial_out(
         .clk(clk_24mhz),.start(uart_start),.data(uart_data),.tx(uart_tx),.busy(uart_busy),.done(uart_done)
     );
+
+    // UART RX for PC-controlled voltage threshold: "T<millivolts>\n" (0..3000 mV).
+    wire [7:0] rx_byte;
+    wire rx_valid;
+    uart_rx #(.CLKS_PER_BIT(26)) serial_in(
+        .clk(clk_24mhz), .rx(uart_rx), .data(rx_byte), .valid(rx_valid)
+    );
+    localparam [0:0] RX_CMD_IDLE = 1'b0, RX_CMD_DIGITS = 1'b1;
+    reg rx_cmd_state = RX_CMD_IDLE;
+    reg [15:0] rx_mv_acc = 16'd0;
+    reg rx_has_digit = 1'b0;
+    wire [11:0] rx_mv_clamped = (rx_mv_acc > 16'd3000) ? 12'd3000 : rx_mv_acc[11:0];
+    always @(posedge clk_24mhz) begin
+        if (rx_valid) begin
+            if (rx_byte == "T" || rx_byte == "t") begin
+                rx_cmd_state <= RX_CMD_DIGITS;
+                rx_mv_acc <= 16'd0;
+                rx_has_digit <= 1'b0;
+            end else if (rx_cmd_state == RX_CMD_DIGITS) begin
+                if (rx_byte >= "0" && rx_byte <= "9") begin
+                    rx_has_digit <= 1'b1;
+                    if (rx_mv_acc <= 16'd3000) begin
+                        rx_mv_acc <= (rx_mv_acc * 16'd10) + {12'd0, rx_byte[3:0]};
+                    end
+                end else if ((rx_byte == 8'h0A || rx_byte == 8'h0D) && rx_has_digit) begin
+                    threshold_mv <= rx_mv_clamped;
+                    threshold_uv <= {12'd0, rx_mv_clamped} * 24'd1000;
+                    rx_cmd_state <= RX_CMD_IDLE;
+                end else begin
+                    rx_cmd_state <= RX_CMD_IDLE;
+                end
+            end
+        end
+    end
 endmodule
 
 // Byte-level I2C transaction engine. Open-drain only; no FPGA-driven logic high.
@@ -577,11 +618,14 @@ module i2c_transaction_master (
 endmodule
 
 // HD44780-compatible 16x2 LCD: 8-bit write-only interface, 24 MHz clock.
-// Displays the 1.5V alert threshold and comma-separated list of over-threshold
-// channels (0..6), refreshing whenever the active channel alarm mask changes.
+// Displays the configurable alert threshold (0.00V-3.00V) and comma-separated list
+// of over-threshold channels (0..6), refreshing whenever alarm mask or threshold changes.
 module lcd_ui (
     input wire clk,
     input wire [6:0] channel_alarm,
+    input wire [3:0] thr_ones,
+    input wire [3:0] thr_tenths,
+    input wire [3:0] thr_hundredths,
     output reg lcd_rs = 1'b0,
     output wire lcd_rw,
     output reg lcd_en = 1'b0,
@@ -596,11 +640,15 @@ module lcd_ui (
     reg [15:0] timer=0;
     reg [25:0] power_timer=0;
     reg [6:0] shown_alarm=7'b1111111;
+    reg [11:0] shown_thr=12'hFFF;
     reg [7:0] tx_byte=0;
     reg tx_rs=0;
 
     function [7:0] lcd_char;
         input [6:0] alarm_mask;
+        input [3:0] d_ones;
+        input [3:0] d_tenths;
+        input [3:0] d_hundredths;
         input [4:0] pos;
         input second_line;
         integer channel;
@@ -610,9 +658,9 @@ module lcd_ui (
             if (!second_line) begin
                 case (pos)
                     0:lcd_char="A"; 1:lcd_char="B"; 2:lcd_char="O"; 3:lcd_char="V";
-                    4:lcd_char="E"; 5:lcd_char=" "; 6:lcd_char="1"; 7:lcd_char=".";
-                    8:lcd_char="5"; 9:lcd_char="V"; 10:lcd_char=" "; 11:lcd_char="C";
-                    12:lcd_char="H"; 13:lcd_char=":";
+                    4:lcd_char="E"; 5:lcd_char=" "; 6:lcd_char=8'h30+d_ones; 7:lcd_char=".";
+                    8:lcd_char=8'h30+d_tenths; 9:lcd_char=8'h30+d_hundredths; 10:lcd_char="V";
+                    11:lcd_char=" "; 12:lcd_char="C"; 13:lcd_char="H"; 14:lcd_char=":";
                 endcase
             end else if (alarm_mask==0) begin
                 case (pos)
@@ -649,9 +697,9 @@ module lcd_ui (
             end
             S_CLEAR:tx_byte=8'h01;
             S_LINE1_ADDR:tx_byte=8'h80;
-            S_LINE1:begin tx_byte=lcd_char(channel_alarm,char_index,1'b0); tx_rs=1'b1; end
+            S_LINE1:begin tx_byte=lcd_char(channel_alarm,thr_ones,thr_tenths,thr_hundredths,char_index,1'b0); tx_rs=1'b1; end
             S_LINE2_ADDR:tx_byte=8'hC0;
-            S_LINE2:begin tx_byte=lcd_char(channel_alarm,char_index,1'b1); tx_rs=1'b1; end
+            S_LINE2:begin tx_byte=lcd_char(channel_alarm,thr_ones,thr_tenths,thr_hundredths,char_index,1'b1); tx_rs=1'b1; end
             default:begin tx_byte=8'h00; tx_rs=1'b0; end
         endcase
     end
@@ -686,12 +734,13 @@ module lcd_ui (
                         S_LINE2_ADDR:begin state<=S_LINE2; char_index<=0; end
                         S_LINE2:if (char_index==15) begin
                             state<=S_HOLD; shown_alarm<=channel_alarm;
+                            shown_thr<={thr_ones,thr_tenths,thr_hundredths};
                         end else char_index<=char_index+1'b1;
                         default:state<=S_HOLD;
                     endcase
                 end else timer<=timer+1'b1;
             end
-            S_HOLD: if (channel_alarm!=shown_alarm) state<=S_LINE1_ADDR;
+            S_HOLD: if (channel_alarm!=shown_alarm || {thr_ones,thr_tenths,thr_hundredths}!=shown_thr) state<=S_LINE1_ADDR;
             default:state<=S_POWER;
         endcase
     end
@@ -753,5 +802,72 @@ module uart_tx #(parameter integer CLKS_PER_BIT = 26) (
                 end
             endcase
         end else baud_count <= baud_count+1'b1;
+    end
+endmodule
+
+module uart_rx #(parameter integer CLKS_PER_BIT = 26) (
+    input wire clk,
+    input wire rx,
+    output reg [7:0] data = 8'h00,
+    output reg valid = 1'b0
+);
+    localparam [1:0] RX_IDLE=0, RX_START=1, RX_DATA=2, RX_STOP=3;
+    reg [1:0] state = RX_IDLE;
+    reg rx_sync1 = 1'b1, rx_sync2 = 1'b1;
+    reg [7:0] shift = 8'h00;
+    reg [2:0] bit_index = 3'd0;
+    reg [7:0] baud_count = 8'd0;
+
+    always @(posedge clk) begin
+        rx_sync1 <= rx;
+        rx_sync2 <= rx_sync1;
+        valid <= 1'b0;
+
+        case (state)
+            RX_IDLE: begin
+                baud_count <= 8'd0;
+                bit_index <= 3'd0;
+                if (!rx_sync2) begin
+                    state <= RX_START;
+                end
+            end
+            RX_START: begin
+                if (baud_count == (CLKS_PER_BIT / 2) - 1) begin
+                    if (!rx_sync2) begin
+                        baud_count <= 8'd0;
+                        state <= RX_DATA;
+                    end else begin
+                        state <= RX_IDLE;
+                    end
+                end else begin
+                    baud_count <= baud_count + 1'b1;
+                end
+            end
+            RX_DATA: begin
+                if (baud_count == CLKS_PER_BIT - 1) begin
+                    baud_count <= 8'd0;
+                    shift[bit_index] <= rx_sync2;
+                    if (bit_index == 3'd7) begin
+                        state <= RX_STOP;
+                    end else begin
+                        bit_index <= bit_index + 1'b1;
+                    end
+                end else begin
+                    baud_count <= baud_count + 1'b1;
+                end
+            end
+            RX_STOP: begin
+                if (baud_count == CLKS_PER_BIT - 1) begin
+                    if (rx_sync2) begin
+                        data <= shift;
+                        valid <= 1'b1;
+                    end
+                    state <= RX_IDLE;
+                end else begin
+                    baud_count <= baud_count + 1'b1;
+                end
+            end
+            default: state <= RX_IDLE;
+        endcase
     end
 endmodule

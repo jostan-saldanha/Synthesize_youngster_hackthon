@@ -3,8 +3,8 @@
 # SW Build 6511674 on Tue Jun 16 11:02:23 MDT 2026
 # IP Build 6504888 on Tue Jun 09 09:05:25 MDT 2026
 # SharedData Build 6501428 on Mon Jun 08 17:34:18 MDT 2026
-# Start of session at: Tue Dec 29 03:03:55 2026
-# Process ID         : 25320
+# Start of session at: Tue Dec 29 07:47:59 2026
+# Process ID         : 20656
 # Current directory  : D:/Synthesize_youngster_hackthon/Verilog_progam_code/Data_acquistion_system/Data_acquistion_system.runs/impl_1
 # Command line       : vivado.exe -log psi02_daq.vdi -applog -product Vivado -messageDb vivado.pb -mode batch -source psi02_daq.tcl -notrace
 # Log file           : D:/Synthesize_youngster_hackthon/Verilog_progam_code/Data_acquistion_system/Data_acquistion_system.runs/impl_1/psi02_daq.vdi
@@ -17,8 +17,8 @@
 # CPU Physical cores : 6
 # CPU Logical cores  : 12
 # Host memory        : 16473 MB
-# Swap memory        : 10737 MB
-# Total Virtual      : 27210 MB
-# Available Virtual  : 4683 MB
+# Swap memory        : 11274 MB
+# Total Virtual      : 27747 MB
+# Available Virtual  : 9908 MB
 #-----------------------------------------------------------
 source psi02_daq.tcl -notrace

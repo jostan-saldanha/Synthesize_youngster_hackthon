@@ -5,14 +5,14 @@ set_property PACKAGE_PIN D13 [get_ports clk_24mhz]
 set_property IOSTANDARD LVCMOS33 [get_ports clk_24mhz]
 create_clock -period 41.667 -name clk_24mhz [get_ports clk_24mhz]
 
-# PMOD J16: shared open-drain I2C, external USB-TTL UART TX, scan timing probe.
+# PMOD J16: shared open-drain I2C, external USB-TTL UART TX/RX.
 # Header pin 20 is 3.3 V and pin 19 is GND (board manual).
 set_property PACKAGE_PIN T2 [get_ports i2c_scl]
 set_property PACKAGE_PIN R3 [get_ports i2c_sda]
 set_property PACKAGE_PIN T3 [get_ports uart_tx]
-set_property PACKAGE_PIN T4 [get_ports scan_busy]
-set_property IOSTANDARD LVCMOS33 [get_ports {i2c_scl i2c_sda uart_tx scan_busy}]
-set_property PULLUP TRUE [get_ports {i2c_scl i2c_sda}]
+set_property PACKAGE_PIN T4 [get_ports uart_rx]
+set_property IOSTANDARD LVCMOS33 [get_ports {i2c_scl i2c_sda uart_tx uart_rx}]
+set_property PULLUP TRUE [get_ports {i2c_scl i2c_sda uart_rx}]
 
 
 

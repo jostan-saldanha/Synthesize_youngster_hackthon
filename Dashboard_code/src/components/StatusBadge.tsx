@@ -37,7 +37,20 @@ export function StatusBadge({ status, waiting = false, compact = false }: Status
     );
   }
 
-  if (status === 2) {
+  if (status === 4) {
+    return (
+      <span
+        className={`inline-flex items-center gap-1.5 rounded-[2px] border border-status-warnBorder bg-status-warnBg px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wide text-status-warn ${
+          compact ? "px-1 py-0" : ""
+        }`}
+      >
+        <span className="h-1.5 w-1.5 rounded-full bg-status-warn" />
+        {STATUS_LABELS[4]}
+      </span>
+    );
+  }
+
+  if (status === 2 || status === 6) {
     return (
       <span
         className={`inline-flex items-center gap-1.5 rounded-[2px] border border-status-warnBorder bg-status-warnBg px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wide text-status-warn ${

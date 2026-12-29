@@ -110,6 +110,10 @@ export const STATUS_LABELS: Record<StatusCode, string> = {
   1: "I2C NACK",
   2: "Clamped 0 V",
   3: "NACK + Clamped",
+  4: "OVER THR",
+  5: "NACK + THR",
+  6: "CLAMP + THR",
+  7: "ERR + THR",
 };
 
 export const STATUS_SHORT_LABELS: Record<StatusCode, string> = {
@@ -117,7 +121,15 @@ export const STATUS_SHORT_LABELS: Record<StatusCode, string> = {
   1: "NACK",
   2: "CLAMP",
   3: "NACK/CLAMP",
+  4: "THR",
+  5: "NACK/THR",
+  6: "CLAMP/THR",
+  7: "ERR/THR",
 };
+
+export const DEFAULT_THRESHOLD_VOLTS = 1.5;
+export const MIN_THRESHOLD_VOLTS = 0.0;
+export const MAX_THRESHOLD_VOLTS = 3.0;
 
 export const DEFAULT_SETTINGS: AppSettings = {
   baudRate: 921600,

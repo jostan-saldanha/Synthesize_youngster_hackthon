@@ -107,7 +107,6 @@ set rc [catch {
   create_msg_db write_bitstream.pb
   set_param general.usePosixSpawnForFork 1
   set_param chipscope.maxJobs 3
-  set_param xicom.use_bs_reader 1
   set_param runs.launchOptions { -jobs 10  }
   open_checkpoint psi02_daq_routed.dcp
   set_property webtalk.parent_dir D:/Synthesize_youngster_hackthon/Verilog_progam_code/Data_acquistion_system/Data_acquistion_system.cache/wt [current_project]

@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version              : Vivado v.2026.1 (win64) Build 6511674 Tue Jun 16 11:02:23 MDT 2026
-| Date                      : Tue Dec 29 03:03:04 2026
+| Date                      : Tue Dec 29 07:46:59 2026
 | Host                      : DESKTOP-ABGO989 running 64-bit major release  (build 9200)
 | Command                   : report_io -file psi02_daq_io_placed.rpt
 | Design                    : psi02_daq
@@ -278,7 +278,7 @@ Table of Contents
 | T1         |             | High Range | VCCO_34                      | VCCO        |             |      34 |            |      |                     |                      |    3.30 |            |           |          |      |                  |              |                   |              |
 | T2         | i2c_scl     | High Range | IO_L8N_T1_34                 | BIDIR       | LVCMOS33    |      34 |         12 | SLOW |                     |            FP_VTT_50 |         | FIXED      | PULLUP    |          |      | NONE             |              |                   |              |
 | T3         | uart_tx     | High Range | IO_L9N_T1_DQS_34             | OUTPUT      | LVCMOS33    |      34 |         12 | SLOW |                     |            FP_VTT_50 |         | FIXED      |           |          |      | NONE             |              |                   |              |
-| T4         | scan_busy   | High Range | IO_L9P_T1_DQS_34             | OUTPUT      | LVCMOS33    |      34 |         12 | SLOW |                     |            FP_VTT_50 |         | FIXED      |           |          |      | NONE             |              |                   |              |
+| T4         | uart_rx     | High Range | IO_L9P_T1_DQS_34             | INPUT       | LVCMOS33    |      34 |            |      |                     |                 NONE |         | FIXED      | PULLUP    |          |      | NONE             |              |                   |              |
 | T5         |             | High Range | IO_L23N_T3_A02_D18_14        | User IO     |             |      14 |            |      |                     |                      |         |            |           |          |      |                  |              |                   |              |
 | T6         |             |            | GND                          | GND         |             |         |            |      |                     |                      |     0.0 |            |           |          |      |                  |              |                   |              |
 | T7         |             | High Range | IO_L21P_T3_DQS_14            | User IO     |             |      14 |            |      |                     |                      |         |            |           |          |      |                  |              |                   |              |

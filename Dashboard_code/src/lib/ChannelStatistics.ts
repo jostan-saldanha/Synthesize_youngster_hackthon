@@ -14,6 +14,7 @@ function createEmptyChannelStats(channel: number): ChannelStats {
     currentVoltage: 0,
     currentRaw: 0,
     currentStatus: 0,
+    overThreshold: false,
     latestTime: 0,
     latestScan: 0,
     latestArrivalMs: 0,
@@ -108,10 +109,12 @@ export class ChannelStatistics {
     this.integrity.totalReceivedRecords++;
 
     const ch = this.channels[m.channel];
+    const faultStatus = m.status & 0x03;
     ch.hasData = true;
     ch.currentVoltage = m.voltage;
     ch.currentRaw = m.raw;
     ch.currentStatus = m.status;
+    ch.overThreshold = (m.status & 0x04) !== 0;
     ch.latestTime = m.time;
     ch.latestScan = m.scan;
     ch.latestArrivalMs = arrivalMs;
@@ -123,15 +126,15 @@ export class ChannelStatistics {
     ch.avgVoltage = ch.sumVoltage / ch.totalCount;
     ch.peakToPeak = ch.maxVoltage - ch.minVoltage;
 
-    if (m.status === 0) {
+    if (faultStatus === 0) {
       ch.okCount++;
-    } else if (m.status === 1) {
+    } else if (faultStatus === 1) {
       ch.nackCount++;
       ch.errorCount++;
-    } else if (m.status === 2) {
+    } else if (faultStatus === 2) {
       ch.clampedCount++;
       ch.errorCount++;
-    } else if (m.status === 3) {
+    } else if (faultStatus === 3) {
       ch.bothErrorCount++;
       ch.nackCount++;
       ch.clampedCount++;

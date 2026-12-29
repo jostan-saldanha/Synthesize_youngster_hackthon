@@ -6,6 +6,7 @@ import type { AcquisitionSnapshot, AppSettings } from "@/types/daq";
 import { ADC_MODULES, CHANNELS } from "@/lib/constants";
 import { formatScan, formatVoltage } from "@/lib/formatters";
 import { StatusBadge } from "@/components/StatusBadge";
+import { ThresholdControl } from "@/components/ThresholdControl";
 
 interface OverviewViewProps {
   snapshot: AcquisitionSnapshot;
@@ -22,8 +23,8 @@ export function OverviewView({
 }: OverviewViewProps) {
   const isConnected = snapshot.connectionState === "connected";
   const isTimeout = isConnected && snapshot.dataTimedOut;
-  const okCount = snapshot.channels.filter((c) => c.hasData && c.currentStatus === 0).length;
-  const errCount = snapshot.channels.filter((c) => c.hasData && c.currentStatus !== 0).length;
+  const okCount = snapshot.channels.filter((c) => c.hasData && (c.currentStatus & 0x03) === 0).length;
+  const errCount = snapshot.channels.filter((c) => c.hasData && (c.currentStatus & 0x03) !== 0).length;
   const precision = settings.voltagePrecision;
 
   return (
@@ -108,6 +109,9 @@ export function OverviewView({
         </div>
       </div>
 
+      {/* Configurable Voltage Threshold (0 to 3 V) */}
+      <ThresholdControl snapshot={snapshot} />
+
       {/* Two Visually Distinct ADS1115 Module Sections */}
       {ADC_MODULES.map((mod) => {
         const isMod1 = mod.id === 1;
@@ -145,6 +149,8 @@ export function OverviewView({
                     className={`flex min-h-[116px] flex-col justify-between rounded-[2px] border p-3.5 text-left transition-colors hover:bg-surface-subtle ${
                       stale
                         ? "border-status-warnBorder bg-status-warnBg/20 opacity-80"
+                        : ch.hasData && ch.overThreshold
+                        ? "border-status-warnBorder bg-status-warnBg/30"
                         : meta.isDac
                         ? "border-accent-border bg-accent-subtle/25"
                         : "border-border bg-surface"

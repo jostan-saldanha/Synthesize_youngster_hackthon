@@ -55,14 +55,14 @@ const J16_PINS = [
   { pin: "IO_0 (T2)", fn: "I²C SCL" },
   { pin: "IO_1 (R3)", fn: "I²C SDA" },
   { pin: "IO_2 (T3)", fn: "UART TX" },
-  { pin: "IO_3 (T4)", fn: "scan_busy" },
+  { pin: "IO_3 (T4)", fn: "UART RX (Threshold Cmd)" },
   { pin: "Pin 20", fn: "3.3 V" },
   { pin: "Pin 19", fn: "GND" },
 ];
 
 const SETUP_STEPS = [
   "Connect the FPGA board to the computer through its USB-C programming connection (JTAG / power).",
-  "Connect the external USB-to-TTL converter: FPGA IO_2 (T3) TX → Converter RXD, and FPGA GND → Converter GND.",
+  "Connect the external USB-to-TTL converter: FPGA IO_2 (T3) TX → Converter RXD, FPGA IO_3 (T4) RX ← Converter TXD, and FPGA GND → Converter GND.",
   "Power the FPGA board and confirm the revised ADS1115 RTL design is running.",
   "Open this dashboard in Google Chrome or Microsoft Edge.",
   "Click SYSTEM GUIDE in the connection bar if wiring reference is needed.",
@@ -91,10 +91,11 @@ const CSV_FIELDS = [
 ];
 
 const STATUS_CODES = [
-  { code: "0", desc: "Normal measurement." },
+  { code: "0", desc: "Normal measurement (below threshold)." },
   { code: "1", desc: "I²C communication error (NACK)." },
   { code: "2", desc: "Negative ADC value clamped to zero." },
   { code: "3", desc: "Both I²C error and clamped condition." },
+  { code: "4–7", desc: "Bit 2 set: channel voltage exceeds configured threshold (0–3 V)." },
 ];
 
 const TROUBLESHOOTING = [

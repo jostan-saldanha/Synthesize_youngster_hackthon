@@ -1,4 +1,4 @@
-export type StatusCode = 0 | 1 | 2 | 3;
+export type StatusCode = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 export interface Measurement {
   scan: number;
@@ -38,6 +38,7 @@ export interface ChannelStats {
   currentVoltage: number;
   currentRaw: number;
   currentStatus: StatusCode;
+  overThreshold: boolean;
   latestTime: number;
   latestScan: number;
   latestArrivalMs: number;
@@ -139,6 +140,8 @@ export interface AcquisitionSnapshot {
   events: DiagnosticEvent[];
   totalStoredCsvRows: number;
   dataTimedOut: boolean;
+  thresholdVolts: number;
+  thresholdSyncedVolts: number | null;
 }
 
 // Minimal Web Serial API type declarations for strict TypeScript

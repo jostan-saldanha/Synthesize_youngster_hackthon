@@ -6,6 +6,7 @@ import type { AcquisitionSnapshot, AppSettings } from "@/types/daq";
 import { ADC_MODULES, CHANNELS, TIME_WINDOW_OPTIONS } from "@/lib/constants";
 import { formatVoltage } from "@/lib/formatters";
 import { WaveformChart } from "@/components/WaveformChart";
+import { ThresholdControl } from "@/components/ThresholdControl";
 
 interface LiveMonitoringViewProps {
   snapshot: AcquisitionSnapshot;
@@ -39,6 +40,8 @@ export function LiveMonitoringView({
 
   return (
     <div className="space-y-4">
+      <ThresholdControl snapshot={snapshot} compact />
+
       <section className="rounded-[2px] border border-border bg-surface">
         {/* Toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface-subtle px-4 py-2">

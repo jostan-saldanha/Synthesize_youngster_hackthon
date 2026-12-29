@@ -18,6 +18,8 @@ export interface SerialManagerCallbacks {
 export class SerialManager {
   private port: WebSerialPort | null = null;
   private reader: ReadableStreamDefaultReader<Uint8Array> | null = null;
+  private writerLock: Promise<void> = Promise.resolve();
+  private encoder = new TextEncoder();
   private reading = false;
   private intentionalDisconnect = false;
   private lineBuffer = "";
@@ -37,6 +39,37 @@ export class SerialManager {
 
   isConnected(): boolean {
     return this.port !== null && this.reading;
+  }
+
+  async sendLine(line: string): Promise<boolean> {
+    const port = this.port;
+    if (!port || !port.writable) {
+      return false;
+    }
+
+    const payload = this.encoder.encode(line.endsWith("\n") ? line : `${line}\n`);
+    const run = this.writerLock.then(async () => {
+      if (!port.writable) {
+        throw new Error("Serial port writable stream is unavailable.");
+      }
+      const writer = port.writable.getWriter();
+      try {
+        await writer.write(payload);
+      } finally {
+        writer.releaseLock();
+      }
+    });
+
+    this.writerLock = run.catch(() => undefined);
+
+    try {
+      await run;
+      return true;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      this.callbacks.onError(`UART write error: ${msg}`);
+      return false;
+    }
   }
 
   async connect(baudRate: number): Promise<boolean> {
