@@ -16,10 +16,14 @@ export function parseCSVLine(inputLine: string): ParseResult {
     return { ok: false, reason: "Empty line", rawLine: line, ignored: true };
   }
 
-  // Ignore repeated header lines if the FPGA sends a header on startup/reset
+  // Ignore repeated header lines or FPGA boot/NACK diagnostic preambles
   const lower = line.toLowerCase();
-  if (lower.startsWith("scan,") && lower.includes("time_s") && lower.includes("volts")) {
-    return { ok: false, reason: "Header line", rawLine: line, ignored: true };
+  if (
+    (lower.startsWith("scan,") && lower.includes("time_s") && lower.includes("volts")) ||
+    line === "FPGA UART READY" ||
+    line.startsWith("NACK ")
+  ) {
+    return { ok: false, reason: "Header or diagnostic line", rawLine: line, ignored: true };
   }
 
   const parts = line.split(",");
@@ -63,6 +67,9 @@ export function parseCSVLine(inputLine: string): ParseResult {
   }
   if (!Number.isFinite(time) || time < 0) {
     return { ok: false, reason: `Invalid timestamp: "${timeStr}"`, rawLine: line };
+  }
+  if (channel === 7) {
+    return { ok: false, reason: "Unused channel 7", rawLine: line, ignored: true };
   }
   if (!Number.isInteger(channel) || channel < 0 || channel >= CHANNEL_COUNT) {
     return {
